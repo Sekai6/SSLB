@@ -133,6 +133,13 @@ body {
     background: rgba(201,168,76,0.08);
 }
 
+.hero-url {
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+}
+
 .scroll-hint {
     position: absolute;
     bottom: 40px;
