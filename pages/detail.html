@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>朝会实录 · 大唐数字朝堂</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .detail-page {
+            padding: 60px 0 100px;
+            min-height: 100vh;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--gold-dim);
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 32px;
+            transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--gold); }
+
+        .detail-meta {
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-meta h1 {
+            font-size: 1.6rem;
+            color: var(--text);
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .meta-row {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-label {
+            color: var(--gold-dim);
+        }
+
+        .detail-decree {
+            background: rgba(192,57,43,0.06);
+            border: 1px solid var(--red-dim);
+            border-radius: 6px;
+            padding: 16px 20px;
+            margin-bottom: 40px;
+        }
+
+        .detail-decree .decree-label {
+            font-size: 0.75rem;
+            color: var(--red);
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .detail-decree .decree-text {
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        /* 完整对话 */
+        .full-transcript {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .full-msg {
+            border-radius: 8px;
+            padding: 24px;
+            border-left: 3px solid var(--border);
+            position: relative;
+        }
+
+        .full-msg-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .full-msg-role {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        .full-msg-tag {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 3px;
+            border: 1px solid;
+            opacity: 0.7;
+        }
+
+        .full-msg-body {
+            font-size: 0.92rem;
+            line-height: 2;
+            color: var(--text);
+            white-space: pre-wrap;
+        }
+
+        .full-msg-body p {
+            margin-bottom: 12px;
+        }
+
+        /* 角色样式 */
+        .full-msg[data-role="史官"] {
+            border-left-color: var(--magenta);
+            background: rgba(187,143,206,0.03);
+        }
+        .full-msg[data-role="史官"] .full-msg-role { color: var(--magenta); }
+        .full-msg[data-role="史官"] .full-msg-tag { color: var(--magenta); border-color: var(--magenta); }
+
+        .full-msg[data-role="中书省"],
+        .full-msg[data-role="中书省修改"] {
+            border-left-color: var(--cyan);
+            background: rgba(93,173,226,0.03);
+        }
+        .full-msg[data-role="中书省"] .full-msg-role,
+        .full-msg[data-role="中书省修改"] .full-msg-role { color: var(--cyan); }
+        .full-msg[data-role="中书省"] .full-msg-tag,
+        .full-msg[data-role="中书省修改"] .full-msg-tag { color: var(--cyan); border-color: var(--cyan); }
+
+        .full-msg[data-role="门下省"] {
+            border-left-color: var(--green);
+            background: rgba(88,214,141,0.03);
+        }
+        .full-msg[data-role="门下省"] .full-msg-role { color: var(--green); }
+        .full-msg[data-role="门下省"] .full-msg-tag { color: var(--green); border-color: var(--green); }
+
+        .full-msg[data-role="尚书省"] {
+            border-left-color: var(--blue);
+            background: rgba(127,179,211,0.03);
+        }
+        .full-msg[data-role="尚书省"] .full-msg-role { color: var(--blue); }
+        .full-msg[data-role="尚书省"] .full-msg-tag { color: var(--blue); border-color: var(--blue); }
+
+        .full-msg[data-role="激辩"],
+        .full-msg[data-role="尚书省驳中书省"],
+        .full-msg[data-role="中书省驳尚书省"],
+        .full-msg[data-role="门下省驳中书省"] {
+            border-left-color: var(--yellow);
+            background: rgba(244,208,63,0.03);
+        }
+        .full-msg[data-role="激辩"] .full-msg-role,
+        .full-msg[data-role="尚书省驳中书省"] .full-msg-role,
+        .full-msg[data-role="中书省驳尚书省"] .full-msg-role,
+        .full-msg[data-role="门下省驳中书省"] .full-msg-role { color: var(--yellow); }
+        .full-msg[data-role="激辩"] .full-msg-tag,
+        .full-msg[data-role="尚书省驳中书省"] .full-msg-tag,
+        .full-msg[data-role="中书省驳尚书省"] .full-msg-tag,
+        .full-msg[data-role="门下省驳中书省"] .full-msg-tag { color: var(--yellow); border-color: var(--yellow); }
+
+        .full-msg[data-role="皇帝"] {
+            border-left-color: var(--red);
+            background: rgba(192,57,43,0.05);
+        }
+        .full-msg[data-role="皇帝"] .full-msg-role { color: var(--red); }
+        .full-msg[data-role="皇帝"] .full-msg-tag { color: var(--red); border-color: var(--red); }
+
+        .full-msg[data-role="突发急报"] {
+            border-left-color: var(--yellow);
+            background: rgba(244,208,63,0.05);
+            border: 1px dashed var(--yellow);
+            border-left: 3px solid var(--yellow);
+        }
+        .full-msg[data-role="突发急报"] .full-msg-role { color: var(--yellow); }
+
+        /* 结果区 */
+        .detail-result {
+            margin-top: 48px;
+            padding: 24px;
+            background: rgba(192,57,43,0.05);
+            border: 1px solid var(--red-dim);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .detail-result .result-title {
+            font-size: 0.8rem;
+            color: var(--red);
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+
+        .detail-result .result-content {
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+
+        /* Loading & Error */
+        .loading {
+            text-align: center;
+            padding: 100px 0;
+            color: var(--text-dim);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            text-align: center;
+            padding: 100px 0;
+            color: var(--red);
+        }
+
+        /* 文件选择器 */
+        .file-selector {
+            margin-bottom: 40px;
+        }
+
+        .file-selector label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .file-selector select {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: var(--font-cn);
+            cursor: pointer;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .file-selector select:focus {
+            outline: none;
+            border-color: var(--gold-dim);
+        }
+    </style>
+</head>
+<body>
+    <div class="top-ornament"></div>
+
+    <div class="detail-page">
+        <div class="container">
+            <a href="index.html" class="back-link">← 返回首页</a>
+
+            <div id="content">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>正在加载朝会记录...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>大唐数字朝堂 · MIT License</p>
+            <p><a href="https://github.com/Sekai6/SanShengLiuBu-AI-Event-Simulator">GitHub</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // 解析 URL 参数获取 JSON 文件路径
+        function getParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+
+        // 解析 transcript 条目的角色标签
+        function parseEntry(entry) {
+            const match = entry.match(/^\[(.+?)\]\s*([\s\S]*)$/);
+            if (match) {
+                return { role: match[1], content: match[2] };
+            }
+            return { role: '未知', content: entry };
+        }
+
+        // 获取角色的显示名和标签
+        function getRoleDisplay(role) {
+            const map = {
+                '史官': { name: '史官翰林', tag: '记史' },
+                '中书省': { name: '中书省 · 房玄龄', tag: '制书' },
+                '中书省修改': { name: '中书省 · 房玄龄', tag: '修改稿' },
+                '门下省': { name: '门下省 · 魏征', tag: '审核' },
+                '尚书省': { name: '尚书省 · 杜如晦', tag: '部牒' },
+                '皇帝': { name: '皇帝', tag: '圣裁' },
+                '突发急报': { name: '突发急报', tag: '急报' },
+                '尚书省驳中书省': { name: '尚书省 → 驳中书省', tag: '激辩' },
+                '中书省驳尚书省': { name: '中书省 → 驳尚书省', tag: '激辩' },
+                '门下省驳中书省': { name: '门下省 → 驳中书省', tag: '激辩' },
+            };
+            return map[role] || { name: role, tag: '' };
+        }
+
+        // 简单 Markdown 转 HTML（处理加粗和换行）
+        function formatContent(text) {
+            return text
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        // 格式化时间
+        function formatTime(isoStr) {
+            const d = new Date(isoStr);
+            return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        }
+
+        // 渲染完整记录
+        function render(data) {
+            const container = document.getElementById('content');
+
+            let html = '';
+
+            // Meta 区
+            html += `<div class="detail-meta">`;
+            html += `<h1>${data.topic}</h1>`;
+            html += `<div class="meta-row">`;
+            html += `<span class="meta-item"><span class="meta-label">时间</span>${formatTime(data.time)}</span>`;
+            html += `<span class="meta-item"><span class="meta-label">辩论轮次</span>${data.rounds} 轮</span>`;
+            html += `<span class="meta-item"><span class="meta-label">对话条数</span>${data.transcript.length} 条</span>`;
+            html += `</div>`;
+            html += `</div>`;
+
+            // 完整对话
+            html += `<div class="full-transcript">`;
+
+            data.transcript.forEach((entry, idx) => {
+                const { role, content } = parseEntry(entry);
+                const display = getRoleDisplay(role);
+
+                html += `<div class="full-msg" data-role="${role}">`;
+                html += `<div class="full-msg-header">`;
+                html += `<span class="full-msg-role">${display.name}</span>`;
+                if (display.tag) {
+                    html += `<span class="full-msg-tag">${display.tag}</span>`;
+                }
+                html += `</div>`;
+                html += `<div class="full-msg-body">${formatContent(content)}</div>`;
+                html += `</div>`;
+            });
+
+            html += `</div>`;
+
+            // 裁决结果
+            html += `<div class="detail-result">`;
+            html += `<div class="result-title">皇帝裁决</div>`;
+            html += `<div class="result-content">${data.resolution}</div>`;
+            html += `</div>`;
+
+            container.innerHTML = html;
+        }
+
+        // 显示错误
+        function showError(msg) {
+            document.getElementById('content').innerHTML = `
+                <div class="error">
+                    <p>${msg}</p>
+                    <br>
+                    <a href="index.html" class="btn btn-ghost">返回首页</a>
+                </div>
+            `;
+        }
+
+        // 主逻辑
+        async function main() {
+            const file = getParam('file');
+            if (!file) {
+                showError('未指定 JSON 文件。请通过 ?file=data/xxx.json 参数访问。');
+                return;
+            }
+
+            try {
+                const resp = await fetch(file);
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const data = await resp.json();
+                document.title = `${data.topic} · 大唐数字朝堂`;
+                render(data);
+            } catch (e) {
+                showError(`加载失败：${e.message}<br><small>文件路径：${file}</small>`);
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
